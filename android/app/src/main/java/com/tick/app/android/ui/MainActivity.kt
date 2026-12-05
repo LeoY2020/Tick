@@ -40,6 +40,7 @@ import androidx.compose.material3.DrawerValue
 import androidx.compose.material3.DropdownMenu
 import androidx.compose.material3.DropdownMenuItem
 import androidx.compose.material3.ExperimentalMaterial3Api
+import androidx.compose.material3.ExtendedFloatingActionButton
 import androidx.compose.material3.FilledTonalIconButton
 import androidx.compose.material3.FloatingActionButtonMenu
 import androidx.compose.material3.FloatingActionButtonMenuItem
@@ -362,10 +363,15 @@ private fun AppContent(
                                 Spacer(Modifier.height(8.dp))
                                 Text(strings.noGoalHint, style = MaterialTheme.typography.bodyMedium)
                                 Spacer(Modifier.height(16.dp))
-                                TextButton(onClick = {
-                                    editingGoal = null
-                                    showGoalEditor = true
-                                }) { Text(strings.newGoal) }
+                                // Material 3 Expressive 扩展 FAB：空状态的主要行动入口
+                                ExtendedFloatingActionButton(
+                                    onClick = {
+                                        editingGoal = null
+                                        showGoalEditor = true
+                                    },
+                                    icon = { Icon(Icons.Outlined.Add, contentDescription = null) },
+                                    text = { Text(strings.newGoal) }
+                                )
                             }
                         } else {
                             GoalDetailScreen(
