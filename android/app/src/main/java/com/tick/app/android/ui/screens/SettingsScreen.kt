@@ -23,16 +23,16 @@ import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.outlined.Download
 import androidx.compose.material.icons.outlined.Upload
 import androidx.compose.material3.AlertDialog
+import androidx.compose.material3.ButtonGroup
+import androidx.compose.material3.ButtonGroupDefaults
 import androidx.compose.material3.DropdownMenuItem
 import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.ExposedDropdownMenuBox
 import androidx.compose.material3.ExposedDropdownMenuDefaults
+import androidx.compose.material3.FilledTonalButton
 import androidx.compose.material3.OutlinedButton
 import androidx.compose.material3.OutlinedTextField
 import androidx.compose.material3.RadioButton
-import androidx.compose.material3.SegmentedButton
-import androidx.compose.material3.SegmentedButtonDefaults
-import androidx.compose.material3.SingleChoiceSegmentedButtonRow
 import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
 import androidx.compose.material3.MaterialTheme
@@ -86,15 +86,17 @@ fun SettingsScreen(vm: TickViewModel) {
     ) {
         Text(strings.themeMode, style = MaterialTheme.typography.titleMedium)
         Spacer(Modifier.height(8.dp))
-        SingleChoiceSegmentedButtonRow(Modifier.fillMaxWidth()) {
-            ThemeMode.entries.forEachIndexed { i, mode ->
-                SegmentedButton(
-                    selected = settings.themeMode == mode,
-                    onClick = { vm.setThemeMode(mode) },
-                    shape = SegmentedButtonDefaults.itemShape(index = i, count = ThemeMode.entries.size)
-                ) {
-                    Text(themeLabel(mode, strings))
-                }
+        ButtonGroup(
+            overflowIndicator = { ButtonGroupDefaults.OverflowIndicator(it) },
+            modifier = Modifier.fillMaxWidth()
+        ) {
+            ThemeMode.entries.forEach { mode ->
+                toggleableItem(
+                    checked = settings.themeMode == mode,
+                    label = themeLabel(mode, strings),
+                    onCheckedChange = { vm.setThemeMode(mode) },
+                    weight = 1f
+                )
             }
         }
 
@@ -145,7 +147,7 @@ fun SettingsScreen(vm: TickViewModel) {
         Spacer(Modifier.height(20.dp))
         Row(verticalAlignment = Alignment.CenterVertically, modifier = Modifier.fillMaxWidth()) {
             Text(strings.aiConfig, Modifier.weight(1f), style = MaterialTheme.typography.titleMedium)
-            OutlinedButton(onClick = { showAIDialog = true }) {
+            FilledTonalButton(onClick = { showAIDialog = true }) {
                 Text(modelLabel(settings.aiModel, strings))
             }
         }

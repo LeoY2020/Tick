@@ -1,11 +1,12 @@
 [versions]
-agp = "8.6.1"
-kotlin = "2.0.20"
-ksp = "2.0.20-1.0.25"
+agp = "8.13.2"
+kotlin = "2.2.20"
+ksp = "2.2.20-2.0.4"
 coreKtx = "1.13.1"
 lifecycle = "2.8.3"
 activityCompose = "1.9.0"
-composeBom = "2024.06.00"
+# Material 3 Expressive 自 1.5.0 起稳定；BOM 2026.11.01 对应 material3 1.5.0
+composeBom = "2026.11.01"
 navigationCompose = "2.7.7"
 room = "2.6.1"
 okhttp = "4.12.0"

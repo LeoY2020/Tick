@@ -19,7 +19,8 @@ import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.outlined.Add
 import androidx.compose.material.icons.outlined.AttachFile
 import androidx.compose.material.icons.outlined.Send
-import androidx.compose.material3.CircularProgressIndicator
+import androidx.compose.material3.CircularWavyProgressIndicator
+import androidx.compose.material3.FilledIconButton
 import androidx.compose.material3.HorizontalDivider
 import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
@@ -35,7 +36,6 @@ import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
-import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import com.tick.app.android.data.AIChatMessage
@@ -67,14 +67,9 @@ fun AIChatScreen(vm: TickViewModel) {
             Modifier
                 .fillMaxWidth()
                 .padding(horizontal = 16.dp, vertical = 8.dp),
+            horizontalArrangement = Arrangement.End,
             verticalAlignment = Alignment.CenterVertically
         ) {
-            Text(
-                strings.aiChat,
-                style = MaterialTheme.typography.titleLarge,
-                fontWeight = FontWeight.Bold,
-                modifier = Modifier.weight(1f)
-            )
             TextButton(onClick = { attachmentName = null; attachmentUri = null; vm.newChatSession() }) {
                 Icon(Icons.Outlined.Add, contentDescription = null)
                 Text(strings.newChat)
@@ -103,7 +98,7 @@ fun AIChatScreen(vm: TickViewModel) {
                 if (generating) {
                     item {
                         Row(verticalAlignment = Alignment.CenterVertically) {
-                            CircularProgressIndicator(Modifier.width(16.dp).height(16.dp))
+                            CircularWavyProgressIndicator(Modifier.width(20.dp).height(20.dp))
                             Spacer(Modifier.width(8.dp))
                             Text(strings.generating, style = MaterialTheme.typography.bodyMedium)
                         }
@@ -139,7 +134,7 @@ fun AIChatScreen(vm: TickViewModel) {
                 modifier = Modifier.weight(1f)
             )
             Spacer(Modifier.width(8.dp))
-            IconButton(
+            FilledIconButton(
                 enabled = generating.not() && activeSession != null && (input.isNotBlank() || attachmentUri != null),
                 onClick = {
                     activeSession?.let { session ->
@@ -169,8 +164,12 @@ private fun MessageBubble(msg: AIChatMessage) {
     val isUser = msg.role == "user"
     Row(Modifier.fillMaxWidth(), horizontalArrangement = if (isUser) Arrangement.End else Arrangement.Start) {
         Surface(
-            shape = RoundedCornerShape(14.dp),
-            color = if (isUser) MaterialTheme.colorScheme.primary else MaterialTheme.colorScheme.surfaceVariant,
+            shape = if (isUser) {
+                RoundedCornerShape(topStart = 20.dp, topEnd = 20.dp, bottomEnd = 4.dp, bottomStart = 20.dp)
+            } else {
+                RoundedCornerShape(topStart = 20.dp, topEnd = 20.dp, bottomStart = 4.dp, bottomEnd = 20.dp)
+            },
+            color = if (isUser) MaterialTheme.colorScheme.primary else MaterialTheme.colorScheme.surfaceContainerHigh,
             contentColor = if (isUser) MaterialTheme.colorScheme.onPrimary else MaterialTheme.colorScheme.onSurface
         ) {
             Text(

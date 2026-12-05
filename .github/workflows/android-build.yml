@@ -28,8 +28,13 @@ jobs:
           distribution: temurin
           java-version: '17'
 
-      - name: Generate Gradle wrapper (pin 8.7)
-        run: gradle wrapper --gradle-version 8.7
+      - name: Install Android SDK 36
+        run: |
+          yes | sdkmanager --licenses > /dev/null || true
+          sdkmanager "platforms;android-36" "build-tools;36.0.0"
+
+      - name: Generate Gradle wrapper (pin 8.13)
+        run: gradle wrapper --gradle-version 8.13
 
       - name: Build debug APK
         run: ./gradlew assembleDebug --stacktrace

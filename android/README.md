@@ -5,12 +5,15 @@ Tick 待办应用的 Android 官方实现：目标是顶层组织单元，支持
 
 ## 技术栈
 
-- 语言：Kotlin 2.0+（Compose Multiplatform 风格的单模块 App）
-- UI：Jetpack Compose + Material 3（`enum Skin` 驱动 8 套 `ColorScheme`）
+- 语言：Kotlin 2.2+（Compose Multiplatform 风格的单模块 App）
+- UI：Jetpack Compose + Material 3 Expressive（`enum Skin` 驱动 8 套 `ColorScheme`）
+  - `MaterialExpressiveTheme` + `MotionScheme.expressive()`
+  - 官方 Expressive 形状标尺（4 / 8 / 12 / 16 / 20 / 28 / 32 / 48）
+  - 波浪进度条、FAB 菜单、Short Navigation Bar、Button Group
 - 数据库：Room（KSP 注解处理器）
 - 网络：OkHttp（OpenAI 兼容 AI API）
 - 依赖注入 / 导航：无第三方框架，使用 ViewModel + 状态路由
-- 最低/目标/编译 SDK：26 / 35 / 35
+- 最低/目标/编译 SDK：26 / 36 / 36
 - 包名：`com.tick.app.android`
 
 ## 目录结构
@@ -47,13 +50,13 @@ android/
 
 ## 构建
 
-前置：JDK 17、Android SDK 35（`compileSdk`）。`local.properties` 中 `sdk.dir` 指向 SDK 根目录
+前置：JDK 17、Android SDK 36（`compileSdk`）。`local.properties` 中 `sdk.dir` 指向 SDK 根目录
 （或用 Android Studio 自动配置）。
 
 命令行构建：
 
 ```bash
-# 在 android/ 目录下（首次会自动下载 Gradle 8.7 与依赖）
+# 在 android/ 目录下（首次会自动下载 Gradle 8.13 与依赖）
 gradlew.bat assembleDebug
 ```
 

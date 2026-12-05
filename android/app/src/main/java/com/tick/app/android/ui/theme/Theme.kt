@@ -3,33 +3,23 @@ package com.tick.app.android.ui.theme
 import androidx.compose.foundation.isSystemInDarkTheme
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material3.ColorScheme
-import androidx.compose.material3.MaterialTheme
+import androidx.compose.material3.MaterialExpressiveTheme
+import androidx.compose.material3.MotionScheme
 import androidx.compose.material3.Shapes
 import androidx.compose.material3.Typography
 import androidx.compose.material3.darkColorScheme
 import androidx.compose.material3.lightColorScheme
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.graphics.Color
-import androidx.compose.ui.text.TextStyle
-import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
-import androidx.compose.ui.unit.sp
 import com.tick.app.android.model.ThemeMode
 
-private fun baseLightSurface(skin: Skin): androidx.compose.ui.graphics.Color {
-    return androidx.compose.ui.graphics.Color(0xFFFFFFFF)
-}
-
-private fun baseDarkSurface(skin: Skin): androidx.compose.ui.graphics.Color {
-    return androidx.compose.ui.graphics.Color(0xFF181818)
-}
-
-/** 皮肤浅色 ColorScheme */
+/** 皮肤浅色 ColorScheme（Material 3 Expressive 色调表面） */
 fun Skin.lightColorScheme(): ColorScheme {
     val p = brand.toColor()
     val onP = p.contrastOn()
-    val bg = Color(0xFFFDFDFD)
-    val surface = baseLightSurface(this)
+    val bg = Color(0xFFFDFBFF)
+    val surface = Color(0xFFFFFFFF)
     return lightColorScheme(
         primary = p,
         onPrimary = onP,
@@ -40,24 +30,38 @@ fun Skin.lightColorScheme(): ColorScheme {
         secondaryContainer = brandSecondary(false).lighten(0.72f),
         onSecondaryContainer = brandSecondary(false).darken(0.42f),
         tertiary = brandTertiary(false),
+        onTertiary = Color(0xFFFFFFFF),
+        tertiaryContainer = brandTertiary(false).lighten(0.78f),
+        onTertiaryContainer = brandTertiary(false).darken(0.42f),
         background = bg,
         onBackground = Color(0xFF1C1B1F),
         surface = surface,
-        surfaceVariant = bg,
         onSurface = Color(0xFF1C1B1F),
+        surfaceVariant = p.lighten(0.92f),
         onSurfaceVariant = Color(0xFF49454F),
+        surfaceTint = p,
+        surfaceBright = Color(0xFFFFFFFF),
+        surfaceDim = p.lighten(0.84f),
+        surfaceContainerLowest = Color(0xFFFFFFFF),
+        surfaceContainerLow = p.lighten(0.965f),
+        surfaceContainer = p.lighten(0.94f),
+        surfaceContainerHigh = p.lighten(0.91f),
+        surfaceContainerHighest = p.lighten(0.88f),
         outline = Color(0xFF79747E),
+        outlineVariant = p.lighten(0.84f),
         error = Color(0xFFB3261E),
-        onError = Color(0xFFFFFFFF)
+        onError = Color(0xFFFFFFFF),
+        errorContainer = Color(0xFFF9DEDC),
+        onErrorContainer = Color(0xFF410E0B)
     )
 }
 
-/** 皮肤深色 ColorScheme */
+/** 皮肤深色 ColorScheme（Material 3 Expressive 色调表面） */
 fun Skin.darkColorScheme(): ColorScheme {
     val p = brand.toColor().lighten(0.35f)
     val onP = p.contrastOn()
-    val bg = Color(0xFF141414)
-    val surface = baseDarkSurface(this)
+    val bg = Color(0xFF121014)
+    val surface = Color(0xFF1A181C)
     return darkColorScheme(
         primary = p,
         onPrimary = onP,
@@ -68,48 +72,51 @@ fun Skin.darkColorScheme(): ColorScheme {
         secondaryContainer = brandSecondary(true).darken(0.30f),
         onSecondaryContainer = brandSecondary(true).lighten(0.65f),
         tertiary = brandTertiary(true),
+        onTertiary = Color(0xFF000000),
+        tertiaryContainer = brandTertiary(true).darken(0.42f),
+        onTertiaryContainer = brandTertiary(true).lighten(0.62f),
         background = bg,
         onBackground = Color(0xFFE6E1E5),
         surface = surface,
-        surfaceVariant = bg,
         onSurface = Color(0xFFE6E1E5),
+        surfaceVariant = brand.toColor().darken(0.78f),
         onSurfaceVariant = Color(0xFFCAC4D0),
+        surfaceTint = p,
+        surfaceBright = brand.toColor().darken(0.62f),
+        surfaceDim = Color(0xFF121014),
+        surfaceContainerLowest = Color(0xFF0D0B0F),
+        surfaceContainerLow = brand.toColor().darken(0.88f),
+        surfaceContainer = brand.toColor().darken(0.85f),
+        surfaceContainerHigh = brand.toColor().darken(0.82f),
+        surfaceContainerHighest = brand.toColor().darken(0.78f),
         outline = Color(0xFF938F99),
+        outlineVariant = brand.toColor().darken(0.70f),
         error = Color(0xFFF2B8B5),
-        onError = Color(0xFF601410)
+        onError = Color(0xFF601410),
+        errorContainer = Color(0xFF8C1D18),
+        onErrorContainer = Color(0xFFF9DEDC)
     )
 }
 
-private fun defaultShapes(skin: Skin): Shapes {
-    val r = when (skin) {
-        Skin.RED -> 14f
-        Skin.ORANGE -> 12f
-        Skin.LEMON -> 10f
-        Skin.EMERALD -> 14f
-        Skin.AZURE -> 16f
-        Skin.LAKE -> 18f
-        Skin.LILAC -> 16f
-    }
-    return Shapes(
-        extraSmall = RoundedCornerShape((r * 0.5f).dp),
-        small = RoundedCornerShape((r * 0.75f).dp),
-        medium = RoundedCornerShape(r.dp),
-        large = RoundedCornerShape((r * 1.25f).dp),
-        extraLarge = RoundedCornerShape((r * 1.5f).dp)
-    )
-}
-
-private fun tickTypography(): Typography = Typography(
-    titleLarge = TextStyle(fontSize = 22.sp, lineHeight = 28.sp, fontWeight = FontWeight.SemiBold),
-    titleMedium = TextStyle(fontSize = 16.sp, lineHeight = 24.sp, fontWeight = FontWeight.SemiBold),
-    titleSmall = TextStyle(fontSize = 14.sp, lineHeight = 20.sp, fontWeight = FontWeight.Medium),
-    bodyLarge = TextStyle(fontSize = 16.sp, lineHeight = 24.sp),
-    bodyMedium = TextStyle(fontSize = 14.sp, lineHeight = 20.sp),
-    labelLarge = TextStyle(fontSize = 14.sp, lineHeight = 20.sp, fontWeight = FontWeight.Medium)
+/**
+ * Material 3 Expressive 官方形状标尺：
+ * extraSmall 4 / small 8 / medium 12 / large 16 / largeIncreased 20 /
+ * extraLarge 28 / extraLargeIncreased 32 / extraExtraLarge 48。
+ */
+private fun expressiveShapes(): Shapes = Shapes(
+    extraSmall = RoundedCornerShape(4.dp),
+    small = RoundedCornerShape(8.dp),
+    medium = RoundedCornerShape(12.dp),
+    large = RoundedCornerShape(16.dp),
+    largeIncreased = RoundedCornerShape(20.dp),
+    extraLarge = RoundedCornerShape(28.dp),
+    extraLargeIncreased = RoundedCornerShape(32.dp),
+    extraExtraLarge = RoundedCornerShape(48.dp)
 )
 
 /**
- * 应用主题：以选中的 [Skin] 参数化 Material 3，配色深/浅/跟随系统由 [ThemeMode] 决定。
+ * 应用主题：Material 3 Expressive（官方 motion scheme + 形状标尺 + 排版标尺）。
+ * 配色仍由 [Skin] 参数化，深/浅/跟随系统由 [ThemeMode] 决定。
  */
 @Composable
 fun TickTheme(
@@ -123,10 +130,11 @@ fun TickTheme(
         ThemeMode.LIGHT -> false
     }
     val colorScheme = if (dark) skin.darkColorScheme() else skin.lightColorScheme()
-    MaterialTheme(
+    MaterialExpressiveTheme(
         colorScheme = colorScheme,
-        shapes = defaultShapes(skin),
-        typography = tickTypography(),
+        motionScheme = MotionScheme.expressive(),
+        shapes = expressiveShapes(),
+        typography = Typography(),
         content = content
     )
 }

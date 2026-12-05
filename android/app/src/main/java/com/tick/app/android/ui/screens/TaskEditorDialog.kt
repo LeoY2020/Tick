@@ -2,6 +2,8 @@ package com.tick.app.android.ui.screens
 
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.ExperimentalLayoutApi
+import androidx.compose.foundation.layout.FlowRow
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxWidth
@@ -16,13 +18,13 @@ import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.outlined.Add
 import androidx.compose.material.icons.outlined.Remove
 import androidx.compose.material3.AlertDialog
+import androidx.compose.material3.ButtonGroup
+import androidx.compose.material3.ButtonGroupDefaults
+import androidx.compose.material3.FilledTonalIconButton
 import androidx.compose.material3.FilterChip
 import androidx.compose.material3.Icon
 import androidx.compose.material3.OutlinedButton
 import androidx.compose.material3.OutlinedTextField
-import androidx.compose.material3.SegmentedButton
-import androidx.compose.material3.SegmentedButtonDefaults
-import androidx.compose.material3.SingleChoiceSegmentedButtonRow
 import androidx.compose.material3.Switch
 import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
@@ -52,7 +54,7 @@ import com.tick.app.android.ui.theme.Strings
 import androidx.compose.material3.ExperimentalMaterial3Api
 import java.util.Calendar
 
-@OptIn(ExperimentalMaterial3Api::class)
+@OptIn(ExperimentalMaterial3Api::class, ExperimentalLayoutApi::class)
 @Composable
 fun TaskEditorDialog(
     task: TaskItem,
@@ -100,32 +102,39 @@ fun TaskEditorDialog(
                 Spacer(Modifier.height(12.dp))
                 Text(strings.taskType, style = androidx.compose.material3.MaterialTheme.typography.labelLarge)
                 Spacer(Modifier.height(6.dp))
-                SingleChoiceSegmentedButtonRow(modifier = Modifier.fillMaxWidth()) {
-                    SegmentedButton(
-                        selected = type == TaskType.SINGLE,
-                        onClick = { type = TaskType.SINGLE },
-                        shape = SegmentedButtonDefaults.itemShape(index = 0, count = 2)
-                    ) { Text(strings.typeSingle) }
-                    SegmentedButton(
-                        selected = type == TaskType.PROGRESS,
-                        onClick = { type = TaskType.PROGRESS },
-                        shape = SegmentedButtonDefaults.itemShape(index = 1, count = 2)
-                    ) { Text(strings.typeProgress) }
+                ButtonGroup(
+                    overflowIndicator = { ButtonGroupDefaults.OverflowIndicator(it) },
+                    modifier = Modifier.fillMaxWidth()
+                ) {
+                    toggleableItem(
+                        checked = type == TaskType.SINGLE,
+                        label = strings.typeSingle,
+                        onCheckedChange = { type = TaskType.SINGLE },
+                        weight = 1f
+                    )
+                    toggleableItem(
+                        checked = type == TaskType.PROGRESS,
+                        label = strings.typeProgress,
+                        onCheckedChange = { type = TaskType.PROGRESS },
+                        weight = 1f
+                    )
                 }
 
                 if (type == TaskType.SINGLE) {
                     Spacer(Modifier.height(12.dp))
                     Text(strings.status, style = androidx.compose.material3.MaterialTheme.typography.labelLarge)
                     Spacer(Modifier.height(6.dp))
-                    SingleChoiceSegmentedButtonRow(modifier = Modifier.fillMaxWidth()) {
-                        listOf(TaskStatus.NOT_DONE, TaskStatus.HALF_DONE, TaskStatus.DONE).forEachIndexed { i, s ->
-                            SegmentedButton(
-                                selected = status == s,
-                                onClick = { status = s },
-                                shape = SegmentedButtonDefaults.itemShape(index = i, count = 3)
-                            ) {
-                                Text(statusLabel(s, strings))
-                            }
+                    ButtonGroup(
+                        overflowIndicator = { ButtonGroupDefaults.OverflowIndicator(it) },
+                        modifier = Modifier.fillMaxWidth()
+                    ) {
+                        listOf(TaskStatus.NOT_DONE, TaskStatus.HALF_DONE, TaskStatus.DONE).forEach { s ->
+                            toggleableItem(
+                                checked = status == s,
+                                label = statusLabel(s, strings),
+                                onCheckedChange = { status = s },
+                                weight = 1f
+                            )
                         }
                     }
                 } else {
@@ -141,14 +150,20 @@ fun TaskEditorDialog(
                     Spacer(Modifier.height(8.dp))
                     Row(verticalAlignment = Alignment.CenterVertically) {
                         Text(strings.current, Modifier.weight(1f))
-                        OutlinedButton(onClick = { current = (current - 1).coerceAtLeast(0.0) }) {
-                            Icon(Icons.Outlined.Remove, contentDescription = strings.decrease, Modifier.size(18.dp))
+                        FilledTonalIconButton(
+                            onClick = { current = (current - 1).coerceAtLeast(0.0) },
+                            modifier = Modifier.size(40.dp)
+                        ) {
+                            Icon(Icons.Outlined.Remove, contentDescription = strings.decrease)
                         }
                         Spacer(Modifier.width(8.dp))
                         Text("$current", style = androidx.compose.material3.MaterialTheme.typography.titleMedium)
                         Spacer(Modifier.width(8.dp))
-                        OutlinedButton(onClick = { current = (current + 1).coerceAtMost(total.toDouble().let { if (it.isNaN()) current else it }) }) {
-                            Icon(Icons.Outlined.Add, contentDescription = strings.increase, Modifier.size(18.dp))
+                        FilledTonalIconButton(
+                            onClick = { current = (current + 1).coerceAtMost(total.toDouble().let { if (it.isNaN()) current else it }) },
+                            modifier = Modifier.size(40.dp)
+                        ) {
+                            Icon(Icons.Outlined.Add, contentDescription = strings.increase)
                         }
                     }
                 }
@@ -170,7 +185,11 @@ fun TaskEditorDialog(
                         Text(strings.repeat, style = androidx.compose.material3.MaterialTheme.typography.labelLarge)
                     }
                     Spacer(Modifier.height(6.dp))
-                    Row(horizontalArrangement = Arrangement.spacedBy(6.dp), modifier = Modifier.fillMaxWidth()) {
+                    FlowRow(
+                        horizontalArrangement = Arrangement.spacedBy(6.dp),
+                        verticalArrangement = Arrangement.spacedBy(6.dp),
+                        modifier = Modifier.fillMaxWidth()
+                    ) {
                         RepeatRule.entries.filter { it != RepeatRule.NEVER }.forEach { r ->
                             FilterChip(
                                 selected = repeatRule == r,
@@ -181,7 +200,10 @@ fun TaskEditorDialog(
                     }
                     if (repeatRule == RepeatRule.CUSTOM) {
                         Spacer(Modifier.height(6.dp))
-                        Row(horizontalArrangement = Arrangement.spacedBy(6.dp)) {
+                        FlowRow(
+                            horizontalArrangement = Arrangement.spacedBy(6.dp),
+                            verticalArrangement = Arrangement.spacedBy(6.dp)
+                        ) {
                             (1..7).forEach { wd ->
                                 val selected = wd in weekdays
                                 FilterChip(

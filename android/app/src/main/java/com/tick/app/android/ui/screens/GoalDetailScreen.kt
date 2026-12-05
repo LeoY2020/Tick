@@ -1,7 +1,6 @@
 package com.tick.app.android.ui.screens
 
 import androidx.compose.animation.core.animateFloatAsState
-import androidx.compose.animation.core.tween
 import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
@@ -27,15 +26,18 @@ import androidx.compose.material.icons.outlined.Edit
 import androidx.compose.material.icons.outlined.KeyboardArrowRight
 import androidx.compose.material.icons.outlined.MoreVert
 import androidx.compose.material.icons.outlined.PlaylistAdd
+import androidx.compose.material.icons.outlined.Remove
 import androidx.compose.material3.Card
+import androidx.compose.material3.CardDefaults
 import androidx.compose.material3.DropdownMenu
 import androidx.compose.material3.DropdownMenuItem
+import androidx.compose.material3.FilledTonalIconButton
 import androidx.compose.material3.Icon
-import androidx.compose.material3.LinearProgressIndicator
+import androidx.compose.material3.IconButton
+import androidx.compose.material3.LinearWavyProgressIndicator
 import androidx.compose.material3.MaterialTheme
-import androidx.compose.material3.ProgressIndicatorDefaults
-import androidx.compose.material3.OutlinedButton
 import androidx.compose.material3.Text
+import androidx.compose.material3.WavyProgressIndicatorDefaults
 import androidx.compose.material3.TextButton
 import androidx.compose.material3.AlertDialog
 import androidx.compose.runtime.Composable
@@ -104,7 +106,12 @@ fun GoalDetailScreen(
     ) {
         // 倒计时
         if (goal.endDate != null) {
-            Card(Modifier.fillMaxWidth()) {
+            Card(
+                Modifier.fillMaxWidth(),
+                colors = CardDefaults.cardColors(
+                    containerColor = MaterialTheme.colorScheme.surfaceContainerLow
+                )
+            ) {
                 Row(
                     Modifier
                         .fillMaxWidth()
@@ -125,7 +132,12 @@ fun GoalDetailScreen(
         }
 
         // 总进度
-        Card(Modifier.fillMaxWidth()) {
+        Card(
+            Modifier.fillMaxWidth(),
+            colors = CardDefaults.cardColors(
+                containerColor = MaterialTheme.colorScheme.surfaceContainerLow
+            )
+        ) {
             Column(Modifier.padding(16.dp)) {
                 Row(Modifier.fillMaxWidth()) {
                     Text(strings.totalProgress, style = MaterialTheme.typography.labelLarge)
@@ -312,20 +324,22 @@ private fun TaskRowNode(
             } else {
                 if (!ProgressEngine.hasActiveSubtasks(task)) {
                     Row(verticalAlignment = Alignment.CenterVertically) {
-                        OutlinedButton(
+                        FilledTonalIconButton(
                             onClick = { onStepProgress(task, -1.0) },
-                            modifier = Modifier.size(30.dp),
-                            contentPadding = androidx.compose.foundation.layout.PaddingValues(0.dp)
-                        ) { Text("−", style = MaterialTheme.typography.titleMedium) }
+                            modifier = Modifier.size(40.dp)
+                        ) {
+                            Icon(Icons.Outlined.Remove, contentDescription = strings.decrease)
+                        }
                         Spacer(Modifier.width(4.dp))
                         val (cur, tot) = ProgressEngine.effectiveProgress(task)
                         Text("${cur.toInt()}/${tot.toInt()}", style = MaterialTheme.typography.labelLarge)
                         Spacer(Modifier.width(4.dp))
-                        OutlinedButton(
+                        FilledTonalIconButton(
                             onClick = { onStepProgress(task, 1.0) },
-                            modifier = Modifier.size(30.dp),
-                            contentPadding = androidx.compose.foundation.layout.PaddingValues(0.dp)
-                        ) { Text("+", style = MaterialTheme.typography.titleMedium) }
+                            modifier = Modifier.size(40.dp)
+                        ) {
+                            Icon(Icons.Outlined.Add, contentDescription = strings.increase)
+                        }
                     }
                 } else {
                     Text(
@@ -338,14 +352,13 @@ private fun TaskRowNode(
 
             // 更多菜单
             Box {
-                Icon(
-                    imageVector = Icons.Outlined.MoreVert,
-                    contentDescription = strings.settingsMenu,
-                    modifier = Modifier
-                        .clickable { menuOpen = true }
-                        .padding(4.dp),
-                    tint = MaterialTheme.colorScheme.onSurfaceVariant
-                )
+                IconButton(onClick = { menuOpen = true }) {
+                    Icon(
+                        imageVector = Icons.Outlined.MoreVert,
+                        contentDescription = strings.settingsMenu,
+                        tint = MaterialTheme.colorScheme.onSurfaceVariant
+                    )
+                }
                 DropdownMenu(expanded = menuOpen, onDismissRequest = { menuOpen = false }) {
                     DropdownMenuItem(
                         text = { Text(strings.addSubtask) },
@@ -429,19 +442,19 @@ private fun effectiveColorFor(task: TaskItem): Color {
     return HexColor.parse(hex) ?: if (hex == "auto") MaterialTheme.colorScheme.primary else MaterialTheme.colorScheme.primary
 }
 
-/** 带动画（400ms 平滑过渡）与 trackColor 支持的确定进度条。 */
+/** Material 3 Expressive 波浪进度条（使用官方 ProgressAnimationSpec 平滑过渡）。 */
 @Composable
 private fun AnimatedProgressBar(
     fraction: Double,
     color: Color,
-    trackColor: Color = ProgressIndicatorDefaults.linearTrackColor
+    trackColor: Color = WavyProgressIndicatorDefaults.trackColor
 ) {
     val animated by animateFloatAsState(
         targetValue = fraction.toFloat().coerceIn(0f, 1f),
-        animationSpec = tween(durationMillis = 400),
+        animationSpec = WavyProgressIndicatorDefaults.ProgressAnimationSpec,
         label = "progress"
     )
-    LinearProgressIndicator(
+    LinearWavyProgressIndicator(
         progress = { animated },
         modifier = Modifier.fillMaxWidth(),
         color = color,

@@ -24,33 +24,41 @@ import androidx.compose.foundation.text.KeyboardOptions
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.outlined.Add
 import androidx.compose.material.icons.outlined.ChatBubbleOutline
+import androidx.compose.material.icons.outlined.Close
 import androidx.compose.material.icons.outlined.Delete
 import androidx.compose.material.icons.outlined.Edit
+import androidx.compose.material.icons.outlined.Flag
+import androidx.compose.material.icons.outlined.Home
 import androidx.compose.material.icons.outlined.Menu
 import androidx.compose.material.icons.outlined.MoreVert
 import androidx.compose.material.icons.outlined.Remove
 import androidx.compose.material.icons.outlined.Settings
 import androidx.compose.material3.AlertDialog
+import androidx.compose.material3.ButtonGroup
+import androidx.compose.material3.ButtonGroupDefaults
 import androidx.compose.material3.DrawerValue
 import androidx.compose.material3.DropdownMenu
 import androidx.compose.material3.DropdownMenuItem
 import androidx.compose.material3.ExperimentalMaterial3Api
-import androidx.compose.material3.FloatingActionButton
+import androidx.compose.material3.FilledTonalIconButton
+import androidx.compose.material3.FloatingActionButtonMenu
+import androidx.compose.material3.FloatingActionButtonMenuItem
 import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
 import androidx.compose.material3.MaterialTheme
+import androidx.compose.material3.MediumFlexibleTopAppBar
 import androidx.compose.material3.ModalDrawerSheet
 import androidx.compose.material3.ModalNavigationDrawer
 import androidx.compose.material3.NavigationDrawerItem
 import androidx.compose.material3.OutlinedTextField
-import androidx.compose.material3.OutlinedButton
 import androidx.compose.material3.Scaffold
-import androidx.compose.material3.SegmentedButton
-import androidx.compose.material3.SegmentedButtonDefaults
-import androidx.compose.material3.SingleChoiceSegmentedButtonRow
+import androidx.compose.material3.ShortNavigationBar
+import androidx.compose.material3.ShortNavigationBarItem
 import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
-import androidx.compose.material3.TopAppBar
+import androidx.compose.material3.ToggleFloatingActionButton
+import androidx.compose.material3.ToggleFloatingActionButtonDefaults
+import androidx.compose.material3.ToggleFloatingActionButtonDefaults.animateIcon
 import androidx.compose.material3.TopAppBarDefaults
 import androidx.compose.material3.rememberDrawerState
 import androidx.compose.runtime.Composable
@@ -71,6 +79,7 @@ import androidx.compose.ui.unit.dp
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import androidx.lifecycle.viewmodel.compose.viewModel
 import kotlinx.coroutines.launch
+import com.tick.app.android.domain.ProgressEngine
 import com.tick.app.android.model.Goal
 import com.tick.app.android.model.TaskItem
 import com.tick.app.android.model.TaskType
@@ -155,6 +164,7 @@ private fun AppContent(
     var showQuickAdd by remember { mutableStateOf(false) }
     var confirmDeleteGoal by remember { mutableStateOf(false) }
     var topBarMenu by remember { mutableStateOf(false) }
+    var fabMenuExpanded by remember { mutableStateOf(false) }
 
     LaunchedEffect(goals) {
         if (selectedGoalId == null && goals.isNotEmpty()) vm.selectGoal(goals.first().id)
@@ -172,6 +182,10 @@ private fun AppContent(
         Screen.SETTINGS -> strings.settings
         Screen.AICHAT -> strings.aiChat
     }
+    val goalProgress = selectedGoal?.let { ProgressEngine.goalProgress(it, tree) }
+    val appSubtitle = if (screen == Screen.MAIN && goalProgress != null) {
+        "${strings.totalProgress} ${(goalProgress.fraction.coerceIn(0.0, 1.0) * 100).toInt()}%"
+    } else null
 
     ModalNavigationDrawer(
         drawerState = drawerState,
@@ -226,8 +240,16 @@ private fun AppContent(
     ) {
         Scaffold(
             topBar = {
-                TopAppBar(
+                MediumFlexibleTopAppBar(
                     title = { Text(appTitle) },
+                    subtitle = if (appSubtitle != null) {
+                        {
+                            Text(
+                                appSubtitle,
+                                color = MaterialTheme.colorScheme.onSurfaceVariant
+                            )
+                        }
+                    } else null,
                     navigationIcon = {
                         IconButton(onClick = { scope.launch { drawerState.open() } }) {
                             Icon(Icons.Outlined.Menu, contentDescription = strings.settingsMenu)
@@ -257,12 +279,6 @@ private fun AppContent(
                                 }
                             }
                         }
-                        IconButton(onClick = { screen = Screen.AICHAT }) {
-                            Icon(Icons.Outlined.ChatBubbleOutline, contentDescription = strings.aiChat)
-                        }
-                        IconButton(onClick = { screen = Screen.SETTINGS }) {
-                            Icon(Icons.Outlined.Settings, contentDescription = strings.settings)
-                        }
                     },
                     colors = TopAppBarDefaults.topAppBarColors(
                         containerColor = Color.Transparent,
@@ -270,13 +286,63 @@ private fun AppContent(
                     )
                 )
             },
+            bottomBar = {
+                ShortNavigationBar {
+                    ShortNavigationBarItem(
+                        selected = screen == Screen.MAIN,
+                        onClick = { screen = Screen.MAIN },
+                        icon = { Icon(Icons.Outlined.Home, contentDescription = null) },
+                        label = { Text(strings.goals) }
+                    )
+                    ShortNavigationBarItem(
+                        selected = screen == Screen.AICHAT,
+                        onClick = { screen = Screen.AICHAT },
+                        icon = { Icon(Icons.Outlined.ChatBubbleOutline, contentDescription = null) },
+                        label = { Text(strings.aiChat) }
+                    )
+                    ShortNavigationBarItem(
+                        selected = screen == Screen.SETTINGS,
+                        onClick = { screen = Screen.SETTINGS },
+                        icon = { Icon(Icons.Outlined.Settings, contentDescription = null) },
+                        label = { Text(strings.settings) }
+                    )
+                }
+            },
             floatingActionButton = {
                 if (screen == Screen.MAIN) {
-                    FloatingActionButton(onClick = {
-                        quickAddParent = null
-                        showQuickAdd = true
-                    }) {
-                        Icon(Icons.Outlined.Add, contentDescription = strings.addTask)
+                    FloatingActionButtonMenu(
+                        expanded = fabMenuExpanded,
+                        button = {
+                            ToggleFloatingActionButton(
+                                checked = fabMenuExpanded,
+                                onCheckedChange = { fabMenuExpanded = it }
+                            ) {
+                                Icon(
+                                    imageVector = if (fabMenuExpanded) Icons.Outlined.Close else Icons.Outlined.Add,
+                                    contentDescription = strings.addTask,
+                                    modifier = Modifier.animateIcon({ checkedProgress })
+                                )
+                            }
+                        }
+                    ) {
+                        FloatingActionButtonMenuItem(
+                            onClick = {
+                                fabMenuExpanded = false
+                                quickAddParent = null
+                                showQuickAdd = true
+                            },
+                            text = { Text(strings.addTask) },
+                            icon = { Icon(Icons.Outlined.Add, contentDescription = null) }
+                        )
+                        FloatingActionButtonMenuItem(
+                            onClick = {
+                                fabMenuExpanded = false
+                                editingGoal = null
+                                showGoalEditor = true
+                            },
+                            text = { Text(strings.newGoal) },
+                            icon = { Icon(Icons.Outlined.Flag, contentDescription = null) }
+                        )
                     }
                 }
             }
@@ -407,17 +473,22 @@ private fun QuickAddTaskDialog(
                     modifier = Modifier.fillMaxWidth()
                 )
                 Spacer(Modifier.height(12.dp))
-                SingleChoiceSegmentedButtonRow(Modifier.fillMaxWidth()) {
-                    SegmentedButton(
-                        selected = type == TaskType.SINGLE,
-                        onClick = { type = TaskType.SINGLE },
-                        shape = SegmentedButtonDefaults.itemShape(index = 0, count = 2)
-                    ) { Text(strings.typeSingle) }
-                    SegmentedButton(
-                        selected = type == TaskType.PROGRESS,
-                        onClick = { type = TaskType.PROGRESS },
-                        shape = SegmentedButtonDefaults.itemShape(index = 1, count = 2)
-                    ) { Text(strings.typeProgress) }
+                ButtonGroup(
+                    overflowIndicator = { ButtonGroupDefaults.OverflowIndicator(it) },
+                    modifier = Modifier.fillMaxWidth()
+                ) {
+                    toggleableItem(
+                        checked = type == TaskType.SINGLE,
+                        label = strings.typeSingle,
+                        onCheckedChange = { type = TaskType.SINGLE },
+                        weight = 1f
+                    )
+                    toggleableItem(
+                        checked = type == TaskType.PROGRESS,
+                        label = strings.typeProgress,
+                        onCheckedChange = { type = TaskType.PROGRESS },
+                        weight = 1f
+                    )
                 }
 
                 if (type == TaskType.PROGRESS) {
@@ -433,19 +504,25 @@ private fun QuickAddTaskDialog(
                     Spacer(Modifier.height(8.dp))
                     Row(verticalAlignment = Alignment.CenterVertically) {
                         Text(strings.current, Modifier.weight(1f))
-                        OutlinedButton(onClick = { current = (current - 1).coerceAtLeast(0.0) }) {
-                            Icon(Icons.Outlined.Remove, contentDescription = strings.decrease, Modifier.size(18.dp))
+                        FilledTonalIconButton(
+                            onClick = { current = (current - 1).coerceAtLeast(0.0) },
+                            modifier = Modifier.size(40.dp)
+                        ) {
+                            Icon(Icons.Outlined.Remove, contentDescription = strings.decrease)
                         }
                         Spacer(Modifier.width(8.dp))
                         Text("$current", style = MaterialTheme.typography.titleMedium)
                         Spacer(Modifier.width(8.dp))
-                        OutlinedButton(onClick = {
-                            val cap = total.toDoubleOrNull()
-                            current = (current + 1).let {
-                                if (cap != null && !cap.isNaN()) it.coerceAtMost(cap) else it
-                            }
-                        }) {
-                            Icon(Icons.Outlined.Add, contentDescription = strings.increase, Modifier.size(18.dp))
+                        FilledTonalIconButton(
+                            onClick = {
+                                val cap = total.toDoubleOrNull()
+                                current = (current + 1).let {
+                                    if (cap != null && !cap.isNaN()) it.coerceAtMost(cap) else it
+                                }
+                            },
+                            modifier = Modifier.size(40.dp)
+                        ) {
+                            Icon(Icons.Outlined.Add, contentDescription = strings.increase)
                         }
                     }
                 }

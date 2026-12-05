@@ -8,6 +8,8 @@ import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
+import androidx.compose.foundation.layout.ExperimentalLayoutApi
+import androidx.compose.foundation.layout.FlowRow
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
@@ -22,6 +24,8 @@ import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.outlined.Check
 import androidx.compose.material.icons.outlined.Event
 import androidx.compose.material3.AlertDialog
+import androidx.compose.material3.ButtonGroup
+import androidx.compose.material3.ButtonGroupDefaults
 import androidx.compose.material3.DatePicker
 import androidx.compose.material3.DatePickerDialog
 import androidx.compose.material3.ExperimentalMaterial3Api
@@ -29,9 +33,6 @@ import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.OutlinedButton
 import androidx.compose.material3.OutlinedTextField
-import androidx.compose.material3.SegmentedButton
-import androidx.compose.material3.SegmentedButtonDefaults
-import androidx.compose.material3.SingleChoiceSegmentedButtonRow
 import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
 import androidx.compose.material3.rememberDatePickerState
@@ -67,7 +68,7 @@ internal val PRESET_ICONS = listOf(
     "school", "code", "lightbulb", "restaurant"
 )
 
-@OptIn(ExperimentalMaterial3Api::class)
+@OptIn(ExperimentalMaterial3Api::class, ExperimentalLayoutApi::class)
 @Composable
 fun GoalEditorSheet(
     goal: Goal?,
@@ -111,7 +112,10 @@ fun GoalEditorSheet(
                 Spacer(Modifier.height(16.dp))
                 Text(strings.color, style = MaterialTheme.typography.labelLarge)
                 Spacer(Modifier.height(8.dp))
-                Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+                FlowRow(
+                    horizontalArrangement = Arrangement.spacedBy(8.dp),
+                    verticalArrangement = Arrangement.spacedBy(8.dp)
+                ) {
                     PRESET_COLORS.forEach { c ->
                         val isAuto = c == "auto"
                         val isSelected = if (isAuto) color == "auto" else color == c
@@ -138,7 +142,10 @@ fun GoalEditorSheet(
                 Spacer(Modifier.height(16.dp))
                 Text(strings.icon, style = MaterialTheme.typography.labelLarge)
                 Spacer(Modifier.height(8.dp))
-                Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+                FlowRow(
+                    horizontalArrangement = Arrangement.spacedBy(8.dp),
+                    verticalArrangement = Arrangement.spacedBy(8.dp)
+                ) {
                     PRESET_ICONS.forEach { ic ->
                         val isSelected = icon == ic
                         Box(
@@ -201,21 +208,22 @@ fun GoalEditorSheet(
                 Spacer(Modifier.height(12.dp))
                 Text(strings.progressMode, style = MaterialTheme.typography.labelLarge)
                 Spacer(Modifier.height(8.dp))
-                SingleChoiceSegmentedButtonRow(modifier = Modifier.fillMaxWidth()) {
-                    SegmentedButton(
-                        selected = mode == ProgressCountingMode.ALL_TASKS,
-                        onClick = { mode = ProgressCountingMode.ALL_TASKS },
-                        shape = SegmentedButtonDefaults.itemShape(index = 0, count = 2)
-                    ) {
-                        Text(strings.countAllTasks)
-                    }
-                    SegmentedButton(
-                        selected = mode == ProgressCountingMode.LEAF_TASKS,
-                        onClick = { mode = ProgressCountingMode.LEAF_TASKS },
-                        shape = SegmentedButtonDefaults.itemShape(index = 1, count = 2)
-                    ) {
-                        Text(strings.countLeafTasks)
-                    }
+                ButtonGroup(
+                    overflowIndicator = { ButtonGroupDefaults.OverflowIndicator(it) },
+                    modifier = Modifier.fillMaxWidth()
+                ) {
+                    toggleableItem(
+                        checked = mode == ProgressCountingMode.ALL_TASKS,
+                        label = strings.countAllTasks,
+                        onCheckedChange = { mode = ProgressCountingMode.ALL_TASKS },
+                        weight = 1f
+                    )
+                    toggleableItem(
+                        checked = mode == ProgressCountingMode.LEAF_TASKS,
+                        label = strings.countLeafTasks,
+                        onCheckedChange = { mode = ProgressCountingMode.LEAF_TASKS },
+                        weight = 1f
+                    )
                 }
             }
         },
