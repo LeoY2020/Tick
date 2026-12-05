@@ -43,7 +43,14 @@ jobs:
           fi
 
       - name: Generate Gradle wrapper (pin 8.13)
-        run: gradle wrapper --gradle-version 8.13
+        run: |
+          # 在空目录生成 wrapper，避免用 runner 自带的 Gradle 9.x 配置 AGP 8.x 工程
+          mkdir -p "$RUNNER_TEMP/gradle-wrapper"
+          cd "$RUNNER_TEMP/gradle-wrapper"
+          gradle wrapper --gradle-version 8.13 --distribution-type bin
+          cp gradle/wrapper/gradle-wrapper.jar "$GITHUB_WORKSPACE/android/gradle/wrapper/gradle-wrapper.jar"
+          cp gradlew gradlew.bat "$GITHUB_WORKSPACE/android/"
+          chmod +x "$GITHUB_WORKSPACE/android/gradlew"
 
       - name: Build debug APK
         run: ./gradlew assembleDebug --stacktrace
