@@ -7,7 +7,7 @@ plugins {
 
 android {
     namespace = "com.tick.app.android"
-    compileSdk = 36
+    compileSdk = 37
 
     defaultConfig {
         applicationId = "com.tick.app.android"

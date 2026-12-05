@@ -28,7 +28,7 @@ jobs:
           distribution: temurin
           java-version: '17'
 
-      - name: Install Android SDK 36
+      - name: Install Android SDK 37
         run: |
           SDK_ROOT="${ANDROID_SDK_ROOT:-${ANDROID_HOME:-/usr/local/lib/android/sdk}}"
           SDKMANAGER="$(command -v sdkmanager || true)"
@@ -37,18 +37,18 @@ jobs:
           fi
           if [ -n "$SDKMANAGER" ]; then
             yes | "$SDKMANAGER" --licenses > /dev/null || true
-            "$SDKMANAGER" "platforms;android-36" "build-tools;36.0.0"
+            "$SDKMANAGER" "platforms;android-37" "build-tools;37.0.0"
           else
             echo "sdkmanager not found, using preinstalled Android SDK at $SDK_ROOT"
           fi
 
-      - name: Generate Gradle wrapper (pin 8.13)
+      - name: Generate Gradle wrapper (pin 9.3.1)
         run: |
-          # 在空目录生成 wrapper，避免用 runner 自带的 Gradle 9.x 配置 AGP 8.x 工程
+          # 在空目录生成 wrapper，避免用 runner 自带的 Gradle 配置本工程
           mkdir -p "$RUNNER_TEMP/gradle-wrapper"
           cd "$RUNNER_TEMP/gradle-wrapper"
           touch settings.gradle
-          gradle wrapper --gradle-version 8.13 --distribution-type bin
+          gradle wrapper --gradle-version 9.3.1 --distribution-type bin
           cp gradle/wrapper/gradle-wrapper.jar "$GITHUB_WORKSPACE/android/gradle/wrapper/gradle-wrapper.jar"
           cp gradlew gradlew.bat "$GITHUB_WORKSPACE/android/"
           chmod +x "$GITHUB_WORKSPACE/android/gradlew"

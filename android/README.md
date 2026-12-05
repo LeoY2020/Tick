@@ -5,7 +5,7 @@ Tick 待办应用的 Android 官方实现：目标是顶层组织单元，支持
 
 ## 技术栈
 
-- 语言：Kotlin 2.2+（Compose Multiplatform 风格的单模块 App）
+- 语言：Kotlin 2.3+（Compose Multiplatform 风格的单模块 App）
 - UI：Jetpack Compose + Material 3 Expressive（`enum Skin` 驱动 8 套 `ColorScheme`）
   - `MaterialExpressiveTheme` + `MotionScheme.expressive()`
   - 官方 Expressive 形状标尺（4 / 8 / 12 / 16 / 20 / 28 / 32 / 48）
@@ -13,7 +13,7 @@ Tick 待办应用的 Android 官方实现：目标是顶层组织单元，支持
 - 数据库：Room（KSP 注解处理器）
 - 网络：OkHttp（OpenAI 兼容 AI API）
 - 依赖注入 / 导航：无第三方框架，使用 ViewModel + 状态路由
-- 最低/目标/编译 SDK：26 / 36 / 36
+- 最低/目标/编译 SDK：26 / 36 / 37
 - 包名：`com.tick.app.android`
 
 ## 目录结构
@@ -24,7 +24,7 @@ android/
 ├─ build.gradle.kts
 ├─ gradle.properties
 ├─ gradle/libs.versions.toml          # 版本目录
-├─ gradle/wrapper/…                   # Gradle Wrapper（Gradle 8.7）
+├─ gradle/wrapper/…                   # Gradle Wrapper（Gradle 9.3.1）
 └─ app/
    ├─ build.gradle.kts
    ├─ proguard-rules.pro
@@ -50,13 +50,13 @@ android/
 
 ## 构建
 
-前置：JDK 17、Android SDK 36（`compileSdk`）。`local.properties` 中 `sdk.dir` 指向 SDK 根目录
+前置：JDK 17、Android SDK 37（`compileSdk`）。`local.properties` 中 `sdk.dir` 指向 SDK 根目录
 （或用 Android Studio 自动配置）。
 
 命令行构建：
 
 ```bash
-# 在 android/ 目录下（首次会自动下载 Gradle 8.13 与依赖）
+# 在 android/ 目录下（首次会自动下载 Gradle 9.3.1 与依赖）
 gradlew.bat assembleDebug
 ```
 
