@@ -23,7 +23,7 @@ import androidx.compose.foundation.verticalScroll
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.outlined.Check
 import androidx.compose.material.icons.outlined.Event
-import androidx.compose.material3.AlertDialog
+import androidx.compose.material3.Button
 import androidx.compose.material3.ButtonGroup
 import androidx.compose.material3.ButtonGroupDefaults
 import androidx.compose.material3.DatePicker
@@ -31,11 +31,13 @@ import androidx.compose.material3.DatePickerDialog
 import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
+import androidx.compose.material3.ModalBottomSheet
 import androidx.compose.material3.OutlinedButton
 import androidx.compose.material3.OutlinedTextField
 import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
 import androidx.compose.material3.rememberDatePickerState
+import androidx.compose.material3.rememberModalBottomSheetState
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableLongStateOf
@@ -91,15 +93,24 @@ fun GoalEditorSheet(
 
     val dateFmt = SimpleDateFormat("yyyy-MM-dd", Locale.getDefault())
 
-    AlertDialog(
+    // 使用可拖拽、可中途反向的底部弹层（进入/退出同向，符合空间一致性）
+    val sheetState = rememberModalBottomSheetState(skipPartiallyExpanded = true)
+    ModalBottomSheet(
         onDismissRequest = onDismiss,
-        title = { Text(if (goal == null) strings.newGoal else strings.editGoal) },
-        text = {
-            Column(
-                modifier = Modifier
-                    .fillMaxWidth()
-                    .verticalScroll(rememberScrollState())
-            ) {
+        sheetState = sheetState
+    ) {
+        Column(
+            modifier = Modifier
+                .fillMaxWidth()
+                .verticalScroll(rememberScrollState())
+                .padding(horizontal = 24.dp)
+                .padding(bottom = 24.dp)
+        ) {
+            Text(
+                if (goal == null) strings.newGoal else strings.editGoal,
+                style = MaterialTheme.typography.headlineSmall
+            )
+            Spacer(Modifier.height(16.dp))
                 OutlinedTextField(
                     value = name,
                     onValueChange = { name = it },
@@ -225,22 +236,26 @@ fun GoalEditorSheet(
                         weight = 1f
                     )
                 }
+
+            Spacer(Modifier.height(20.dp))
+            Row(
+                Modifier.fillMaxWidth(),
+                horizontalArrangement = Arrangement.End,
+                verticalAlignment = Alignment.CenterVertically
+            ) {
+                TextButton(onClick = onDismiss) { Text(strings.cancel) }
+                Spacer(Modifier.width(8.dp))
+                Button(onClick = {
+                    onSave(
+                        name, color, icon.ifBlank { null },
+                        startDate.takeIf { it > 0 }, endDate.takeIf { it > 0 },
+                        startPrecise, endPrecise, mode
+                    )
+                    onDismiss()
+                }) { Text(strings.save) }
             }
-        },
-        confirmButton = {
-            TextButton(onClick = {
-                onSave(
-                    name, color, icon.ifBlank { null },
-                    startDate.takeIf { it > 0 }, endDate.takeIf { it > 0 },
-                    startPrecise, endPrecise, mode
-                )
-                onDismiss()
-            }) { Text(strings.save) }
-        },
-        dismissButton = {
-            TextButton(onClick = onDismiss) { Text(strings.cancel) }
         }
-    )
+    }
 
     if (showStartPicker) {
         val state = rememberDatePickerState(initialSelectedDateMillis = startDate.takeIf { it > 0 })

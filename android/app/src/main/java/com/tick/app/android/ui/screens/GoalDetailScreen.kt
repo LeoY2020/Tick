@@ -1,10 +1,15 @@
 package com.tick.app.android.ui.screens
 
 import androidx.compose.animation.core.CubicBezierEasing
+import androidx.compose.animation.core.Spring
 import androidx.compose.animation.core.animateFloatAsState
+import androidx.compose.animation.core.spring
 import androidx.compose.animation.core.tween
+import androidx.compose.foundation.LocalIndication
 import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
+import androidx.compose.foundation.interaction.MutableInteractionSource
+import androidx.compose.foundation.interaction.collectIsPressedAsState
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
@@ -62,6 +67,9 @@ import androidx.compose.ui.graphics.Matrix
 import androidx.compose.ui.graphics.Outline
 import androidx.compose.ui.graphics.Path
 import androidx.compose.ui.graphics.Shape
+import androidx.compose.ui.graphics.graphicsLayer
+import androidx.compose.ui.hapticfeedback.HapticFeedbackType
+import androidx.compose.ui.platform.LocalHapticFeedback
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.Density
 import androidx.compose.ui.unit.LayoutDirection
@@ -304,16 +312,40 @@ private fun TaskRowNode(
     val isExpanded = task.id in expandedTasks
     var menuOpen by remember { mutableStateOf(false) }
 
+    // 按下即反馈：轻微缩放（弹簧、可中断），完成切换时附加触感
+    val haptics = LocalHapticFeedback.current
+    val interactionSource = remember { MutableInteractionSource() }
+    val pressed by interactionSource.collectIsPressedAsState()
+    val pressScale by animateFloatAsState(
+        targetValue = if (pressed) 0.985f else 1f,
+        animationSpec = spring(
+            dampingRatio = Spring.DampingRatioNoBouncy,
+            stiffness = Spring.StiffnessMediumLow
+        ),
+        label = "pressScale"
+    )
+
     Column {
         Row(
             Modifier
                 .fillMaxWidth()
                 .padding(start = (depth * 20).dp, top = 4.dp, bottom = 4.dp)
-                .clickable {
-                    if (hasSubtasks) onToggleExpand(task.id)
-                    else if (task.type == TaskType.SINGLE &&
+                .graphicsLayer {
+                    scaleX = pressScale
+                    scaleY = pressScale
+                }
+                .clickable(
+                    interactionSource = interactionSource,
+                    indication = LocalIndication.current
+                ) {
+                    if (hasSubtasks) {
+                        onToggleExpand(task.id)
+                    } else if (task.type == TaskType.SINGLE &&
                         !ProgressEngine.hasActiveSubtasks(task)
-                    ) onToggleStatus(task)
+                    ) {
+                        haptics.performHapticFeedback(HapticFeedbackType.LongPress)
+                        onToggleStatus(task)
+                    }
                 }
                 .padding(horizontal = 8.dp, vertical = 8.dp),
             verticalAlignment = Alignment.CenterVertically

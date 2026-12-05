@@ -12,6 +12,7 @@ import androidx.compose.material3.lightColorScheme
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.unit.dp
+import androidx.compose.ui.unit.sp
 import com.tick.app.android.model.ThemeMode
 
 /** 皮肤浅色 ColorScheme（Material 3 Expressive 色调表面） */
@@ -115,6 +116,25 @@ private fun expressiveShapes(): Shapes = Shapes(
 )
 
 /**
+ * 排版：字号越大字距越紧，正文保持中性字距（Apple 光学字距经验）。
+ * 仅调整字距，不改变行高与字号，避免影响既有布局。
+ */
+private fun expressiveTypography(): Typography {
+    val base = Typography()
+    return base.copy(
+        displayLarge = base.displayLarge.copy(letterSpacing = (-1.0).sp),
+        displayMedium = base.displayMedium.copy(letterSpacing = (-0.5).sp),
+        displaySmall = base.displaySmall.copy(letterSpacing = (-0.25).sp),
+        headlineLarge = base.headlineLarge.copy(letterSpacing = (-0.25).sp),
+        headlineMedium = base.headlineMedium.copy(letterSpacing = (-0.1).sp),
+        headlineSmall = base.headlineSmall.copy(letterSpacing = 0.sp),
+        titleLarge = base.titleLarge.copy(letterSpacing = 0.sp),
+        bodyLarge = base.bodyLarge.copy(letterSpacing = 0.sp),
+        bodyMedium = base.bodyMedium.copy(letterSpacing = 0.sp)
+    )
+}
+
+/**
  * 应用主题：Material 3 Expressive（官方 motion scheme + 形状标尺 + 排版标尺）。
  * 配色仍由 [Skin] 参数化，深/浅/跟随系统由 [ThemeMode] 决定。
  */
@@ -134,7 +154,7 @@ fun TickTheme(
         colorScheme = colorScheme,
         motionScheme = MotionScheme.expressive(),
         shapes = expressiveShapes(),
-        typography = Typography(),
+        typography = expressiveTypography(),
         content = content
     )
 }
