@@ -137,7 +137,15 @@ data class Strings(
     /** 皮肤 id → 本地化颜色名（red/orange/lemon/emerald/azure/lake/lilac） */
     val skinNames: Map<String, String>,
     /** AI 模型 id → 本地化名称（仅列出与品牌原名不同的中文品牌：qwen/yuanbao/ernie/stepfun） */
-    val modelNames: Map<String, String>
+    val modelNames: Map<String, String>,
+    // 数据持久化（跨卸载，默认英文，中文在 zh 中覆盖）
+    val persistTitle: String = "Data persistence",
+    val persistEnabled: String = "Enabled — data is stored in Documents/Tick and survives uninstall",
+    val persistDisabled: String = "Disabled — uninstalling the app will erase all data",
+    val persistUnsupported: String = "This Android version does not support persistent storage",
+    val persistEnableAction: String = "Enable (All files access)",
+    val persistRestartHint: String = "Access granted. Restart the app to switch storage.",
+    val persistRestartAction: String = "Restart now"
 ) {
     companion object {
         val zh = Strings(
@@ -257,7 +265,14 @@ data class Strings(
             langEn = "English",
             langFr = "Français",
             langDe = "Deutsch",
-            langEs = "Español"
+            langEs = "Español",
+            persistTitle = "数据持久化",
+            persistEnabled = "已启用 — 数据保存在 Documents/Tick，卸载重装不会丢失",
+            persistDisabled = "未启用 — 卸载应用会清除全部数据",
+            persistUnsupported = "当前 Android 版本不支持跨卸载持久化",
+            persistEnableAction = "开启（所有文件访问）",
+            persistRestartHint = "已获得权限，请重新启动应用以切换存储位置",
+            persistRestartAction = "立即重启"
         )
 
         val en = Strings(

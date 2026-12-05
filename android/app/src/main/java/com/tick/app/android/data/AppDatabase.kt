@@ -27,9 +27,17 @@ abstract class AppDatabase : RoomDatabase() {
             }
         }
 
-        fun build(context: Context): AppDatabase =
-            Room.databaseBuilder(context.applicationContext, AppDatabase::class.java, "tick.db")
+        fun build(context: Context): AppDatabase {
+            val app = context.applicationContext
+            // 已获得所有文件访问权限时，把数据库放到公共目录 Documents/Tick，卸载重装不丢失。
+            val dbContext = if (PersistentStorage.hasAccess() && PersistentStorage.ensureDir()) {
+                PersistentStorage.externalContext(app)
+            } else {
+                app
+            }
+            return Room.databaseBuilder(dbContext, AppDatabase::class.java, PersistentStorage.DB_NAME)
                 .fallbackToDestructiveMigration()
                 .build()
+        }
     }
 }

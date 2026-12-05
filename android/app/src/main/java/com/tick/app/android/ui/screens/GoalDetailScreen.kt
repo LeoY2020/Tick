@@ -1,6 +1,8 @@
 package com.tick.app.android.ui.screens
 
+import androidx.compose.animation.core.CubicBezierEasing
 import androidx.compose.animation.core.animateFloatAsState
+import androidx.compose.animation.core.tween
 import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
@@ -551,7 +553,10 @@ private fun effectiveColorFor(task: TaskItem): Color {
     return HexColor.parse(hex) ?: if (hex == "auto") MaterialTheme.colorScheme.primary else MaterialTheme.colorScheme.primary
 }
 
-/** Material 3 Expressive 波浪进度条（使用官方 ProgressAnimationSpec 平滑过渡）。 */
+/** Material 3 Expressive 强调减速贝塞尔曲线 (0.05, 0.7, 0.1, 1.0)。 */
+private val ProgressBezierEasing = CubicBezierEasing(0.05f, 0.7f, 0.1f, 1f)
+
+/** Material 3 Expressive 波浪进度条（进度变化使用贝塞尔曲线缓动）。 */
 @Composable
 private fun AnimatedProgressBar(
     fraction: Double,
@@ -560,7 +565,7 @@ private fun AnimatedProgressBar(
 ) {
     val animated by animateFloatAsState(
         targetValue = fraction.toFloat().coerceIn(0f, 1f),
-        animationSpec = WavyProgressIndicatorDefaults.ProgressAnimationSpec,
+        animationSpec = tween(durationMillis = 700, easing = ProgressBezierEasing),
         label = "progress"
     )
     LinearWavyProgressIndicator(

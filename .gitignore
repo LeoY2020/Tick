@@ -24,6 +24,7 @@ windows/*.user
 
 # HarmonyOS (DevEco Studio)
 harmonyos/**/build/
+harmonyos/**/.preview/
 harmonyos/**/oh_modules/
 harmonyos/.hvigor/
 harmonyos/.idea/

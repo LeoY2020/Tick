@@ -1,5 +1,9 @@
 package com.tick.app.android.ui.screens
 
+import android.content.Context
+import android.content.Intent
+import android.net.Uri
+import android.os.Build
 import android.widget.Toast
 import androidx.activity.compose.rememberLauncherForActivityResult
 import androidx.activity.result.contract.ActivityResultContracts
@@ -63,7 +67,10 @@ import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.text.input.KeyboardType
 import androidx.compose.ui.text.input.PasswordVisualTransformation
 import androidx.compose.ui.unit.dp
+import androidx.lifecycle.Lifecycle
+import androidx.lifecycle.compose.LifecycleEventEffect
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
+import com.tick.app.android.data.PersistentStorage
 import com.tick.app.android.model.AIModel
 import com.tick.app.android.model.AppLanguage
 import com.tick.app.android.model.ThemeMode
@@ -84,6 +91,13 @@ fun SettingsScreen(vm: TickViewModel) {
     val settings by vm.settings.collectAsStateWithLifecycle()
 
     var showAIDialog by remember { mutableStateOf(false) }
+
+    // 持久化权限状态：本进程启动时是否已生效 + 当前系统授权状态（从设置页返回后刷新）
+    val persistActiveAtStart = remember { PersistentStorage.hasAccess() }
+    var persistAccess by remember { mutableStateOf(persistActiveAtStart) }
+    LifecycleEventEffect(Lifecycle.Event.ON_RESUME) {
+        persistAccess = PersistentStorage.hasAccess()
+    }
 
     // Expressive MaterialShapes 用于皮肤色卡底形
     val skinShape = MaterialShapes.Cookie4Sided.toShape()
@@ -230,6 +244,64 @@ fun SettingsScreen(vm: TickViewModel) {
                 Text(strings.importData)
             }
         }
+
+        Spacer(Modifier.height(20.dp))
+        Text(strings.persistTitle, style = MaterialTheme.typography.titleMedium)
+        Spacer(Modifier.height(8.dp))
+        Card(
+            Modifier.fillMaxWidth(),
+            colors = CardDefaults.cardColors(
+                containerColor = MaterialTheme.colorScheme.surfaceContainerLow
+            )
+        ) {
+            Column(Modifier.padding(16.dp)) {
+                when {
+                    !PersistentStorage.isSupported() -> {
+                        Text(
+                            strings.persistUnsupported,
+                            style = MaterialTheme.typography.bodyMedium,
+                            color = MaterialTheme.colorScheme.onSurfaceVariant
+                        )
+                    }
+                    persistAccess -> {
+                        Text(
+                            strings.persistEnabled,
+                            style = MaterialTheme.typography.bodyMedium,
+                            color = MaterialTheme.colorScheme.primary
+                        )
+                        Spacer(Modifier.height(4.dp))
+                        Text(
+                            "Documents/Tick",
+                            style = MaterialTheme.typography.labelSmall,
+                            color = MaterialTheme.colorScheme.onSurfaceVariant
+                        )
+                        if (!persistActiveAtStart) {
+                            Spacer(Modifier.height(8.dp))
+                            Text(
+                                strings.persistRestartHint,
+                                style = MaterialTheme.typography.labelMedium,
+                                color = MaterialTheme.colorScheme.tertiary
+                            )
+                            Spacer(Modifier.height(4.dp))
+                            TextButton(onClick = { restartApp(context) }) {
+                                Text(strings.persistRestartAction)
+                            }
+                        }
+                    }
+                    else -> {
+                        Text(
+                            strings.persistDisabled,
+                            style = MaterialTheme.typography.bodyMedium,
+                            color = MaterialTheme.colorScheme.error
+                        )
+                        Spacer(Modifier.height(8.dp))
+                        FilledTonalButton(onClick = { openAllFilesAccess(context) }) {
+                            Text(strings.persistEnableAction)
+                        }
+                    }
+                }
+            }
+        }
         Spacer(Modifier.height(24.dp))
         Text(
             text = APP_VERSION_TEXT,
@@ -272,6 +344,31 @@ fun SettingsScreen(vm: TickViewModel) {
 
 /** 适配皮肤 ARGB Long → Compose Color（避免引入 ui 包耦合，直接内联实现） */
 private fun Long.toComposeColor(): Color = Color(this)
+
+/** 跳转系统「所有文件访问」授权页，失败时回退到全局授权页。 */
+private fun openAllFilesAccess(context: Context) {
+    if (Build.VERSION.SDK_INT < Build.VERSION_CODES.R) return
+    val appUri = Uri.parse("package:${context.packageName}")
+    val appIntent = Intent(
+        android.provider.Settings.ACTION_MANAGE_APP_ALL_FILES_ACCESS_PERMISSION,
+        appUri
+    )
+    runCatching { context.startActivity(appIntent) }.onFailure {
+        runCatching {
+            context.startActivity(Intent(android.provider.Settings.ACTION_MANAGE_ALL_FILES_ACCESS_PERMISSION))
+        }
+    }
+}
+
+/** 结束进程并重新启动应用，使新的存储位置生效。 */
+private fun restartApp(context: Context) {
+    val intent = context.packageManager.getLaunchIntentForPackage(context.packageName)
+    if (intent != null) {
+        intent.addFlags(Intent.FLAG_ACTIVITY_NEW_TASK or Intent.FLAG_ACTIVITY_CLEAR_TOP)
+        context.startActivity(intent)
+    }
+    android.os.Process.killProcess(android.os.Process.myPid())
+}
 
 /** 主题模式显示名，随当前界面语言本地化。 */
 private fun themeLabel(mode: ThemeMode, strings: Strings): String = when (mode) {
