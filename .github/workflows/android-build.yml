@@ -47,6 +47,7 @@ jobs:
           # 在空目录生成 wrapper，避免用 runner 自带的 Gradle 9.x 配置 AGP 8.x 工程
           mkdir -p "$RUNNER_TEMP/gradle-wrapper"
           cd "$RUNNER_TEMP/gradle-wrapper"
+          touch settings.gradle
           gradle wrapper --gradle-version 8.13 --distribution-type bin
           cp gradle/wrapper/gradle-wrapper.jar "$GITHUB_WORKSPACE/android/gradle/wrapper/gradle-wrapper.jar"
           cp gradlew gradlew.bat "$GITHUB_WORKSPACE/android/"
