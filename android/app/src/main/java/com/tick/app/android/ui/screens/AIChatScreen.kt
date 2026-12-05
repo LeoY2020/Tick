@@ -11,6 +11,7 @@ import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.items
@@ -19,10 +20,12 @@ import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.outlined.Add
 import androidx.compose.material.icons.outlined.AttachFile
 import androidx.compose.material.icons.outlined.Send
-import androidx.compose.material3.CircularWavyProgressIndicator
+import androidx.compose.material3.ExperimentalMaterial3ExpressiveApi
 import androidx.compose.material3.FilledIconButton
 import androidx.compose.material3.HorizontalDivider
+import androidx.compose.material3.HorizontalFloatingToolbar
 import androidx.compose.material3.Icon
+import androidx.compose.material3.LoadingIndicator
 import androidx.compose.material3.IconButton
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.OutlinedTextField
@@ -42,6 +45,7 @@ import com.tick.app.android.data.AIChatMessage
 import com.tick.app.android.ui.theme.LocalStrings
 import com.tick.app.android.ui.viewmodel.TickViewModel
 
+@OptIn(ExperimentalMaterial3ExpressiveApi::class)
 @Composable
 fun AIChatScreen(vm: TickViewModel) {
     val strings = LocalStrings.current
@@ -98,7 +102,8 @@ fun AIChatScreen(vm: TickViewModel) {
                 if (generating) {
                     item {
                         Row(verticalAlignment = Alignment.CenterVertically) {
-                            CircularWavyProgressIndicator(Modifier.width(20.dp).height(20.dp))
+                            // Material 3 Expressive 官方形变加载指示器
+                            LoadingIndicator(Modifier.size(20.dp))
                             Spacer(Modifier.width(8.dp))
                             Text(strings.generating, style = MaterialTheme.typography.bodyMedium)
                         }
@@ -117,15 +122,34 @@ fun AIChatScreen(vm: TickViewModel) {
         }
 
         HorizontalDivider()
-        Row(
-            Modifier
+        // Material 3 Expressive 浮动工具条：附件 + 输入区 + 发送
+        HorizontalFloatingToolbar(
+            expanded = true,
+            modifier = Modifier
                 .fillMaxWidth()
-                .padding(8.dp),
-            verticalAlignment = Alignment.Bottom
-        ) {
-            IconButton(onClick = { openDoc.launch("*/*") }) {
-                Icon(Icons.Outlined.AttachFile, contentDescription = strings.attach)
+                .padding(horizontal = 12.dp, vertical = 6.dp),
+            leadingContent = {
+                IconButton(onClick = { openDoc.launch("*/*") }) {
+                    Icon(Icons.Outlined.AttachFile, contentDescription = strings.attach)
+                }
+            },
+            trailingContent = {
+                FilledIconButton(
+                    enabled = generating.not() && activeSession != null &&
+                        (input.isNotBlank() || attachmentUri != null),
+                    onClick = {
+                        activeSession?.let { session ->
+                            vm.sendMessage(session.id, input, attachmentUri)
+                            input = ""
+                            attachmentName = null
+                            attachmentUri = null
+                        }
+                    }
+                ) {
+                    Icon(Icons.Outlined.Send, contentDescription = strings.send)
+                }
             }
+        ) {
             OutlinedTextField(
                 value = input,
                 onValueChange = { input = it },
@@ -133,20 +157,6 @@ fun AIChatScreen(vm: TickViewModel) {
                 maxLines = 4,
                 modifier = Modifier.weight(1f)
             )
-            Spacer(Modifier.width(8.dp))
-            FilledIconButton(
-                enabled = generating.not() && activeSession != null && (input.isNotBlank() || attachmentUri != null),
-                onClick = {
-                    activeSession?.let { session ->
-                        vm.sendMessage(session.id, input, attachmentUri)
-                        input = ""
-                        attachmentName = null
-                        attachmentUri = null
-                    }
-                }
-            ) {
-                Icon(Icons.Outlined.Send, contentDescription = strings.send)
-            }
         }
         attachmentName?.let {
             Text(

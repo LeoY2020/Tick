@@ -377,6 +377,10 @@ private fun AppContent(
                                     quickAddParent = null
                                     showQuickAdd = true
                                 },
+                                onNewGoal = {
+                                    editingGoal = null
+                                    showGoalEditor = true
+                                },
                                 onAddSubtask = {
                                     quickAddParent = it
                                     showQuickAdd = true

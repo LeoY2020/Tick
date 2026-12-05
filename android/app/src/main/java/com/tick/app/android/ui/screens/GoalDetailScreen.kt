@@ -23,6 +23,7 @@ import androidx.compose.material.icons.outlined.ArrowDropDown
 import androidx.compose.material.icons.outlined.ArrowRight
 import androidx.compose.material.icons.outlined.Delete
 import androidx.compose.material.icons.outlined.Edit
+import androidx.compose.material.icons.outlined.Flag
 import androidx.compose.material.icons.outlined.KeyboardArrowRight
 import androidx.compose.material.icons.outlined.MoreVert
 import androidx.compose.material.icons.outlined.PlaylistAdd
@@ -31,15 +32,20 @@ import androidx.compose.material3.Card
 import androidx.compose.material3.CardDefaults
 import androidx.compose.material3.DropdownMenu
 import androidx.compose.material3.DropdownMenuItem
+import androidx.compose.material3.ExperimentalMaterial3ExpressiveApi
 import androidx.compose.material3.FilledTonalIconButton
 import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
 import androidx.compose.material3.LinearWavyProgressIndicator
+import androidx.compose.material3.MaterialShapes
 import androidx.compose.material3.MaterialTheme
+import androidx.compose.material3.SplitButtonDefaults
+import androidx.compose.material3.SplitButtonLayout
 import androidx.compose.material3.Text
 import androidx.compose.material3.WavyProgressIndicatorDefaults
 import androidx.compose.material3.TextButton
 import androidx.compose.material3.AlertDialog
+import androidx.compose.material3.toPath
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
@@ -47,8 +53,16 @@ import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.draw.rotate
+import androidx.compose.ui.geometry.Size
 import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.graphics.Matrix
+import androidx.compose.ui.graphics.Outline
+import androidx.compose.ui.graphics.Path
+import androidx.compose.ui.graphics.Shape
 import androidx.compose.ui.text.font.FontWeight
+import androidx.compose.ui.unit.Density
+import androidx.compose.ui.unit.LayoutDirection
 import androidx.compose.ui.text.style.TextDecoration
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
@@ -64,6 +78,7 @@ import com.tick.app.android.ui.theme.Strings
 import com.tick.app.android.ui.util.CountdownFormatter
 import com.tick.app.android.ui.util.HexColor
 import com.tick.app.android.ui.util.iconForName
+import androidx.graphics.shapes.Morph
 
 @Composable
 fun GoalDetailScreen(
@@ -72,6 +87,7 @@ fun GoalDetailScreen(
     expandedTasks: Set<String>,
     onToggleExpand: (String) -> Unit,
     onAddRootTask: () -> Unit,
+    onNewGoal: () -> Unit,
     onAddSubtask: (TaskItem) -> Unit,
     onEditTask: (TaskItem) -> Unit,
     onDeleteTask: (TaskItem) -> Unit,
@@ -161,7 +177,15 @@ fun GoalDetailScreen(
                 )
             }
         }
-        Spacer(Modifier.height(8.dp))
+        Spacer(Modifier.height(12.dp))
+        // Material 3 Expressive 分割按钮：主操作「添加任务」+ 关联菜单「新建目标」
+        GoalSplitButton(
+            addLabel = strings.addTask,
+            newGoalLabel = strings.newGoal,
+            onAddTask = onAddRootTask,
+            onNewGoal = onNewGoal
+        )
+        Spacer(Modifier.height(12.dp))
 
         if (tree.isEmpty()) {
             Spacer(Modifier.height(40.dp))
@@ -210,6 +234,55 @@ fun GoalDetailScreen(
             dismissButton = { TextButton(onClick = { pendingDelete = null }) { Text(strings.cancel) } }
         )
     }
+}
+
+/** Expressive 分割按钮：主按钮执行主要操作，尾部按钮展开关联菜单。 */
+@Composable
+private fun GoalSplitButton(
+    addLabel: String,
+    newGoalLabel: String,
+    onAddTask: () -> Unit,
+    onNewGoal: () -> Unit
+) {
+    var menuOpen by remember { mutableStateOf(false) }
+    val chevronRotation by animateFloatAsState(
+        targetValue = if (menuOpen) 180f else 0f,
+        label = "splitChevron"
+    )
+    SplitButtonLayout(
+        leadingButton = {
+            SplitButtonDefaults.LeadingButton(onClick = onAddTask) {
+                Icon(
+                    Icons.Outlined.Add,
+                    contentDescription = null,
+                    modifier = Modifier.size(18.dp)
+                )
+                Spacer(Modifier.width(8.dp))
+                Text(addLabel)
+            }
+        },
+        trailingButton = {
+            Box {
+                SplitButtonDefaults.TrailingButton(onClick = { menuOpen = true }) {
+                    Icon(
+                        Icons.Outlined.ArrowDropDown,
+                        contentDescription = null,
+                        modifier = Modifier.rotate(chevronRotation)
+                    )
+                }
+                DropdownMenu(expanded = menuOpen, onDismissRequest = { menuOpen = false }) {
+                    DropdownMenuItem(
+                        text = { Text(newGoalLabel) },
+                        leadingIcon = { Icon(Icons.Outlined.Flag, contentDescription = null) },
+                        onClick = {
+                            menuOpen = false
+                            onNewGoal()
+                        }
+                    )
+                }
+            }
+        }
+    )
 }
 
 @Composable
@@ -406,6 +479,11 @@ private fun ColorDot(color: Color) {
     )
 }
 
+/**
+ * 任务状态圆点：使用 MaterialShapes 在「圆形 ↔ 四叶草」之间做形变动画，
+ * 对应 Material 3 Expressive 的状态形变（未完成圆润、完成转为花瓣形）。
+ */
+@OptIn(ExperimentalMaterial3ExpressiveApi::class)
 @Composable
 private fun StatusCircle(status: TaskStatus, color: Color, enabled: Boolean) {
     val fill = when {
@@ -414,11 +492,42 @@ private fun StatusCircle(status: TaskStatus, color: Color, enabled: Boolean) {
         status == TaskStatus.HALF_DONE -> color.copy(alpha = 0.5f)
         else -> color.copy(alpha = 0.25f)
     }
+    val target = when {
+        !enabled -> 0f
+        status == TaskStatus.DONE -> 1f
+        status == TaskStatus.HALF_DONE -> 0.5f
+        else -> 0f
+    }
+    val morphProgress = animateFloatAsState(targetValue = target, label = "statusMorph")
+    val morph = remember { Morph(MaterialShapes.Circle, MaterialShapes.Clover4Leaf) }
+    val shape = remember(morph, morphProgress) {
+        MorphShape(morph) { morphProgress.value }
+    }
     Box(
         Modifier
             .size(22.dp)
-            .background(fill, CircleShape)
+            .background(fill, shape)
     )
+}
+
+/** 将 Morph 进度映射为可绘制 Shape，供 background/clip 使用。 */
+@OptIn(ExperimentalMaterial3ExpressiveApi::class)
+private class MorphShape(
+    private val morph: Morph,
+    private val progress: () -> Float
+) : Shape {
+    private val path = Path()
+
+    override fun createOutline(
+        size: Size,
+        layoutDirection: LayoutDirection,
+        density: Density
+    ): Outline {
+        path.reset()
+        morph.toPath(progress().coerceIn(0f, 1f), path)
+        path.transform(Matrix().apply { scale(size.width, size.height) })
+        return Outline.Generic(path)
+    }
 }
 
 @Composable

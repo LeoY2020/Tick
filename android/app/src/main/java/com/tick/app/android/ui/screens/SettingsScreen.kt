@@ -5,10 +5,13 @@ import androidx.activity.compose.rememberLauncherForActivityResult
 import androidx.activity.result.contract.ActivityResultContracts
 import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
+import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
+import androidx.compose.foundation.layout.fillMaxHeight
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
@@ -20,18 +23,25 @@ import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.text.KeyboardOptions
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material.icons.Icons
+import androidx.compose.material.icons.outlined.Check
 import androidx.compose.material.icons.outlined.Download
 import androidx.compose.material.icons.outlined.Upload
 import androidx.compose.material3.AlertDialog
 import androidx.compose.material3.ButtonGroup
 import androidx.compose.material3.ButtonGroupDefaults
+import androidx.compose.material3.Card
+import androidx.compose.material3.CardDefaults
 import androidx.compose.material3.DropdownMenuItem
 import androidx.compose.material3.ExperimentalMaterial3Api
+import androidx.compose.material3.ExperimentalMaterial3ExpressiveApi
 import androidx.compose.material3.ExposedDropdownMenu
 import androidx.compose.material3.ExposedDropdownMenuAnchorType
 import androidx.compose.material3.ExposedDropdownMenuBox
 import androidx.compose.material3.ExposedDropdownMenuDefaults
 import androidx.compose.material3.FilledTonalButton
+import androidx.compose.material3.ListItem
+import androidx.compose.material3.MaterialShapes
+import androidx.compose.material3.toShape
 import androidx.compose.material3.OutlinedButton
 import androidx.compose.material3.OutlinedTextField
 import androidx.compose.material3.RadioButton
@@ -39,6 +49,8 @@ import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Icon
+import androidx.compose.material3.carousel.HorizontalMultiBrowseCarousel
+import androidx.compose.material3.carousel.rememberCarouselState
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
@@ -64,7 +76,7 @@ import androidx.compose.runtime.LaunchedEffect
 /** 设置页展示的版本号（语言无关的纯文本，便于分辨安装包新旧；须与 build.gradle.kts 的 versionName 保持一致）。 */
 private const val APP_VERSION_TEXT = "v1.0.0 beta1"
 
-@OptIn(ExperimentalMaterial3Api::class)
+@OptIn(ExperimentalMaterial3Api::class, ExperimentalMaterial3ExpressiveApi::class)
 @Composable
 fun SettingsScreen(vm: TickViewModel) {
     val context = LocalContext.current
@@ -72,6 +84,12 @@ fun SettingsScreen(vm: TickViewModel) {
     val settings by vm.settings.collectAsStateWithLifecycle()
 
     var showAIDialog by remember { mutableStateOf(false) }
+
+    // Expressive MaterialShapes 用于皮肤色卡底形
+    val skinShape = MaterialShapes.Cookie4Sided.toShape()
+    val carouselState = rememberCarouselState(
+        initialItem = Skin.entries.indexOf(Skin.fromId(settings.skinId)).coerceAtLeast(0)
+    ) { Skin.entries.size }
 
     val exportLauncher = rememberLauncherForActivityResult(ActivityResultContracts.CreateDocument("application/json")) { uri ->
         if (uri != null) vm.exportToUri(uri)
@@ -105,25 +123,60 @@ fun SettingsScreen(vm: TickViewModel) {
         Spacer(Modifier.height(20.dp))
         Text(strings.skin, style = MaterialTheme.typography.titleMedium)
         Spacer(Modifier.height(8.dp))
-        Skin.entries.forEach { skin ->
-            Row(
-                Modifier
+        // Material 3 Expressive 多浏览轮播：横向浏览皮肤，两侧保留露出提示
+        HorizontalMultiBrowseCarousel(
+            state = carouselState,
+            preferredItemWidth = 132.dp,
+            itemSpacing = 8.dp,
+            contentPadding = PaddingValues(horizontal = 4.dp),
+            modifier = Modifier
+                .fillMaxWidth()
+                .height(104.dp)
+        ) { index ->
+            val skin = Skin.entries[index]
+            val selected = settings.skinId == skin.id
+            Card(
+                modifier = Modifier
                     .fillMaxWidth()
-                    .clickable { vm.setSkin(skin) }
-                    .padding(vertical = 8.dp),
-                verticalAlignment = Alignment.CenterVertically
+                    .fillMaxHeight()
+                    .clickable { vm.setSkin(skin) },
+                colors = CardDefaults.cardColors(
+                    containerColor = if (selected) {
+                        MaterialTheme.colorScheme.secondaryContainer
+                    } else {
+                        MaterialTheme.colorScheme.surfaceContainerHigh
+                    }
+                )
             ) {
-                Box(
+                Column(
                     Modifier
-                        .size(22.dp)
-                        .background(skin.brand.toComposeColor(), CircleShape)
-                )
-                Spacer(Modifier.width(12.dp))
-                Text(strings.skinNames[skin.id] ?: skin.displayName, Modifier.weight(1f), style = MaterialTheme.typography.bodyLarge)
-                RadioButton(
-                    selected = settings.skinId == skin.id,
-                    onClick = { vm.setSkin(skin) }
-                )
+                        .fillMaxSize()
+                        .padding(12.dp),
+                    horizontalAlignment = Alignment.CenterHorizontally,
+                    verticalArrangement = Arrangement.Center
+                ) {
+                    Box(
+                        Modifier
+                            .size(38.dp)
+                            .background(skin.brand.toComposeColor(), skinShape),
+                        contentAlignment = Alignment.Center
+                    ) {
+                        if (selected) {
+                            Icon(
+                                Icons.Outlined.Check,
+                                contentDescription = null,
+                                tint = Color.White,
+                                modifier = Modifier.size(18.dp)
+                            )
+                        }
+                    }
+                    Spacer(Modifier.height(8.dp))
+                    Text(
+                        strings.skinNames[skin.id] ?: skin.displayName,
+                        style = MaterialTheme.typography.labelLarge,
+                        maxLines = 1
+                    )
+                }
             }
         }
 
@@ -131,16 +184,16 @@ fun SettingsScreen(vm: TickViewModel) {
         Text(strings.language, style = MaterialTheme.typography.titleMedium)
         Spacer(Modifier.height(8.dp))
         AppLanguage.entries.forEach { lang ->
-            Row(
-                Modifier
-                    .fillMaxWidth()
-                    .clickable { vm.setLanguage(lang) }
-                    .padding(vertical = 8.dp),
-                verticalAlignment = Alignment.CenterVertically
-            ) {
-                Text(languageLabel(lang, strings), Modifier.weight(1f), style = MaterialTheme.typography.bodyLarge)
-                RadioButton(selected = settings.language == lang, onClick = { vm.setLanguage(lang) })
-            }
+            ListItem(
+                headlineContent = { Text(languageLabel(lang, strings)) },
+                trailingContent = {
+                    RadioButton(
+                        selected = settings.language == lang,
+                        onClick = { vm.setLanguage(lang) }
+                    )
+                },
+                modifier = Modifier.clickable { vm.setLanguage(lang) }
+            )
         }
         if (settings.language == AppLanguage.ZH_HANS) {
             // 切换后立即生效，无需提示
