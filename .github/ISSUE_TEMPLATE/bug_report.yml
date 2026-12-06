@@ -1,0 +1,95 @@
+name: Bug report
+description: Report a problem with one of the six platform builds
+title: "[Bug]: "
+body:
+  - type: markdown
+    attributes:
+      value: |
+        Thanks for taking the time to report a problem. Naming the platform matters:
+        each platform is a separate native implementation, so the report is routed by it.
+
+  - type: dropdown
+    id: platform
+    attributes:
+      label: Platform
+      description: Which implementation is affected?
+      options:
+        - iOS
+        - macOS
+        - Android
+        - Windows
+        - HarmonyOS
+        - Linux
+    validations:
+      required: true
+
+  - type: input
+    id: version
+    attributes:
+      label: Version or commit
+      description: Release version, or the commit hash when you built from a CI artifact.
+      placeholder: 1.0.0 beta1 / 25772ba
+    validations:
+      required: true
+
+  - type: dropdown
+    id: area
+    attributes:
+      label: Affected area
+      options:
+        - Goal management
+        - Task tree
+        - Progress calculation
+        - Notifications and reminders
+        - AI assistant
+        - Appearance and themes
+        - Data and backup
+        - Other
+    validations:
+      required: true
+
+  - type: textarea
+    id: steps
+    attributes:
+      label: Steps to reproduce
+      description: A short numbered list is enough.
+      value: |
+        1.
+        2.
+        3.
+    validations:
+      required: true
+
+  - type: textarea
+    id: expected
+    attributes:
+      label: Expected behaviour
+    validations:
+      required: true
+
+  - type: textarea
+    id: actual
+    attributes:
+      label: Actual behaviour
+      description: Screenshots or screen recordings help a lot.
+    validations:
+      required: true
+
+  - type: textarea
+    id: environment
+    attributes:
+      label: Environment
+      description: OS version, device model, and anything unusual about the setup.
+      placeholder: iOS 19.2, iPhone 17 Pro
+    validations:
+      required: false
+
+  - type: checkboxes
+    id: checklist
+    attributes:
+      label: Checklist
+      options:
+        - label: I searched existing issues before opening this one
+          required: true
+        - label: This report contains no sensitive personal data
+          required: true
