@@ -3,6 +3,7 @@ xcuserdata/
 *.xcuserstate
 DerivedData/
 .trae/
+SKILLS/
 
 # iOS / macOS (Xcode)
 build/
@@ -34,3 +35,6 @@ harmonyos/local.properties
 linux/build/
 linux/cmake-build-*/
 linux/.qt/
+
+# Documentation site (separate repository: Tick-web)
+/tick-web/
