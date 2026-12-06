@@ -1,0 +1,56 @@
+name: Feature request
+description: Suggest a capability or an improvement for Tick
+title: "[Feature]: "
+body:
+  - type: markdown
+    attributes:
+      value: |
+        Tick aims to stay small and free. Requests that add paid services, accounts or
+        telemetry will not be accepted, but most workflow improvements are welcome.
+
+  - type: textarea
+    id: problem
+    attributes:
+      label: What problem are you trying to solve?
+      description: Describe the situation, not the solution.
+      placeholder: I plan a week of study tasks and currently have to re-enter every subtask by hand.
+    validations:
+      required: true
+
+  - type: textarea
+    id: proposal
+    attributes:
+      label: Proposed solution
+    validations:
+      required: true
+
+  - type: checkboxes
+    id: platforms
+    attributes:
+      label: Which platforms should this apply to?
+      options:
+        - label: iOS
+        - label: macOS
+        - label: Android
+        - label: Windows
+        - label: HarmonyOS
+        - label: Linux
+        - label: All platforms
+
+  - type: textarea
+    id: alternatives
+    attributes:
+      label: Alternatives considered
+      description: Existing workarounds, other apps, or designs you have in mind.
+    validations:
+      required: false
+
+  - type: checkboxes
+    id: checklist
+    attributes:
+      label: Checklist
+      options:
+        - label: I searched existing issues and discussions before opening this one
+          required: true
+        - label: This request does not depend on a paid service or a commercial add-on
+          required: true
